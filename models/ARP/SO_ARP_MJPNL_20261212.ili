@@ -254,13 +254,7 @@ VERSION "2026-12-12"  =
         MJPNL_2020
       );
 
-      Strukturelement_Punkt_Kategorie = (
-        Einzelbaum,
-        Kopfweide,
-        sonstige
-      );
-
-      Strukturelement_Flaeche_Kategorie = (
+      Strukturelement_Kategorie = (
         !!@ ili2db.dispName = "Gewässer"
         Gewaesser,
         Strauchgruppe,
@@ -271,6 +265,8 @@ VERSION "2026-12-12"  =
         Sandlinse,
         !!@ ili2db.dispName = "offene Bodenstelle"
         offene_Bodenstelle,
+        Einzelbaum,
+        Kopfweide,
         sonstige
       );
 
@@ -374,6 +370,7 @@ VERSION "2026-12-12"  =
         !!@ ili2db.dispName = "unregelmässig"
         unregelmaessig
       );
+
     STRUCTURE Bodeneigenschaft_ = value : MANDATORY Bodeneigenschaft; END Bodeneigenschaft_;
     STRUCTURE Topografische_Eigenschaften_ = value : MANDATORY Topografische_Eigenschaften; END Topografische_Eigenschaften_;
     STRUCTURE Weide_BesondereStrukturen_ = value : MANDATORY Weide_BesondereStrukturen; END Weide_BesondereStrukturen_;
@@ -393,6 +390,26 @@ VERSION "2026-12-12"  =
       !!@ ili2db.dispName = "Zuständig für (Regionen und Themen)"
       ZustaendigFuer : MTEXT*2000;
     END Berater;
+
+    CLASS Involvierte_Person =
+      Name : MANDATORY TEXT*255;
+      Vorname : MANDATORY TEXT*255;
+      Adresse:  TEXT*255;
+      PLZ: TEXT*30;
+      Gemeinde: TEXT*255;
+      Email : TEXT*255;
+      Telefon : TEXT*30;
+      IBAN : MANDATORY TEXT*34;
+      !!@ ili2db.dispName = "Zu erhaltender Betrag"
+      Betrag : MANDATORY -100000.00 .. 1000000.00 [Units.CHF];
+      Rolle : (
+        !!@ ili2db.dispName = "Eigentümer"
+        Eigentuemer,
+        Baumbewirtschafter,
+        sonstige
+      );
+      Bemerkungen : MTEXT*2000;
+    END Involvierte_Person;
 
     CLASS Beurteilung (ABSTRACT) =
       Beurteilungsdatum : MANDATORY INTERLIS.XMLDateTime;
@@ -588,8 +605,10 @@ VERSION "2026-12-12"  =
       Anzahl_Baeume : MANDATORY 0 .. 100000;
       !!@ ili2db.dispName = "Anzahl Bäume ab 40cm Ø"
       Anzahl_Baeume_BaumAb40cmDurchmesser : 0 .. 10000;
+      /** Anzahl_Baeume_Erntepflicht ist veraltet - neu in Grundbetrag */
       !!@ ili2db.dispName = "Anzahl Bäume mit Erntepflicht"
       Anzahl_Baeume_Erntepflicht : 0 .. 10000;
+      /** Anzahl_Baeume_OekoPlus ist veraltet - neu in Grundbetrag */
       !!@ ili2db.dispName = "Anzahl Bäume Öko Plus"
       Anzahl_Baeume_OekoPlus : 0 .. 10000;
       !!@ ili2db.dispName = "Anzahl Bäume Öko Maxi"
@@ -1197,7 +1216,7 @@ VERSION "2026-12-12"  =
       /** Grundbeitrag Baum Total in CHF.
        */
       !!@ ili2db.dispName = "Grundbeitrag Baum Total"
-      Grundbeitrag_Baum_Total : MANDATORY 0.00 .. 10000.00 [Units.CHF]; !!Richtwert max. 5000
+      Grundbeitrag_Baum_Total : MANDATORY 0.00 .. 300000.00 [Units.CHF]; !!Richtwert max. 15000
       /** Bäume ab 40cm Durchmesser - Anzahl Bäume. Ansatz: 40 CHF.
        */
       !!@ ili2db.dispName = "Bäume ab 40cm Ø Anzahl"
@@ -1207,20 +1226,20 @@ VERSION "2026-12-12"  =
       !!@ ili2db.dispName = "Beitrag für Bäume ab 40cm Ø Totalbetrag"
       Beitrag_BaumAb40cmDurchmesser_Total : MANDATORY 0.00 .. 100000.00 [Units.CHF]; !!Richtwert max. 40000
       /** Beitrag für Erntepflicht - Anzahl. Ansatz: 10 CHF.
-       */
-      !!@ ili2db.dispName = "Erntepflicht Anzahl"
+       ist veraltet - neu in Grundbetrag */
+      !!@ ili2db.dispName = "Erntepflicht Anzahl (veraltet)"
       Beitrag_Erntepflicht_Anzahl : MANDATORY 0 .. 1000;
       /** Beitrag für Erntepflicht Total in CHF.
-       */
-      !!@ ili2db.dispName = "Beitrag für Erntepflicht Total"
+       ist veraltet - neu in Grundbetrag */
+      !!@ ili2db.dispName = "Beitrag für Erntepflicht Total (veraltet)"
       Beitrag_Erntepflicht_Total : MANDATORY 0.00 .. 100000.00 [Units.CHF]; !!Richtwert max. 10000
       /** Beitrag für Öko Plus - Anzahl. Ansatz: 10 CHF.
-       */
-      !!@ ili2db.dispName = "Öko Plus Anzahl"
+       ist veraltet - neu in Grundbetrag */
+      !!@ ili2db.dispName = "Öko Plus Anzahl (veraltet)"
       Beitrag_OekoPlus_Anzahl : MANDATORY 0 .. 1000;
       /** Öko Plus Beitrag total in CHF.
-       */
-      !!@ ili2db.dispName = "Beitrag Öko Plus Total"
+       ist veraltet - neu in Grundbetrag */
+      !!@ ili2db.dispName = "Beitrag Öko Plus Total (veraltet)"
       Beitrag_OekoPlus_Total : MANDATORY 0.00 .. 100000.00 [Units.CHF]; !!Richtwert max. 10000
       /** Beitrag für Öko Maxi - Anzahl. Ansatz: 10 CHF.
        */
@@ -1253,7 +1272,7 @@ VERSION "2026-12-12"  =
       /** Grundbeitrag Baum Total in CHF.
        */
       !!@ ili2db.dispName = "Grundbeitrag Baum Total"
-      Grundbeitrag_Baum_Total : MANDATORY 0.00 .. 100000.00 [Units.CHF]; !!Richtwert max. 10000
+      Grundbeitrag_Baum_Total : MANDATORY 0.00 .. 300000.00 [Units.CHF]; !!Richtwert max. 30000
       /** Bäume ab 40cm Durchmesser - Anzahl Bäume. Ansatz: 40 CHF.
        */
       !!@ ili2db.dispName = "Bäume ab 40cm Ø Anzahl Bäume"
@@ -1263,20 +1282,20 @@ VERSION "2026-12-12"  =
       !!@ ili2db.dispName = "Beitrag für Bäume ab 40cm Ø Totalbetrag"
       Beitrag_BaumAb40cmDurchmesser_Total : MANDATORY 0.00 .. 100000.00 [Units.CHF]; !!Richtwert max. 40000
       /** Beitrag für Erntepflicht - Anzahl. Ansatz: 10 CHF.
-       */
-      !!@ ili2db.dispName = "Beitrag für Erntepflicht Anzahl"
+       ist veraltet - neu in Grundbetrag */
+      !!@ ili2db.dispName = "Beitrag für Erntepflicht Anzahl (veraltet)"
       Beitrag_Erntepflicht_Anzahl : MANDATORY 0 .. 1000;
       /** Beitrag für Erntepflicht Total in CHF.
-       */
-      !!@ ili2db.dispName = "Beitrag für Erntepflicht Total"
+       ist veraltet - neu in Grundbetrag */
+      !!@ ili2db.dispName = "Beitrag für Erntepflicht Total (veraltet)"
       Beitrag_Erntepflicht_Total : MANDATORY 0.00 .. 100000.00 [Units.CHF]; !!Richtwert max. 10000
       /** Beitrag für Öko Plus - Anzahl. Ansatz: 10 CHF.
-       */
-      !!@ ili2db.dispName = "Öko Plus Anzahl"
+       ist veraltet - neu in Grundbetrag */
+      !!@ ili2db.dispName = "Öko Plus Anzahl (veraltet)"
       Beitrag_OekoPlus_Anzahl : MANDATORY 0 .. 1000;
       /** Öko Plus Beitrag total in CHF.
-       */
-      !!@ ili2db.dispName = "Beitrag Öko Plus Total"
+       ist veraltet - neu in Grundbetrag */
+      !!@ ili2db.dispName = "Beitrag Öko Plus Total (veraltet)"
       Beitrag_OekoPlus_Total : MANDATORY 0.00 .. 100000.00 [Units.CHF]; !!Richtwert max. 10000
       /** Beitrag für Öko Maxi - Anzahl. Ansatz: 10 CHF.
        */
@@ -2356,7 +2375,7 @@ VERSION "2026-12-12"  =
       !!@ ili2db.dispName = "Flächengeometrie"
       Geometrie : MANDATORY GeometryCHLV95_V1.Surface;
       !!@ ili2db.dispName = "Kategorie"
-      Strukturelement_Kategorie : MANDATORY Strukturelement_Flaeche_Kategorie;
+      Strukturelement_Kategorie : MANDATORY Strukturelement_Kategorie;
       Bezeichnung : TEXT*255;
     END Strukturelement_Flaeche;
 
@@ -2367,7 +2386,7 @@ VERSION "2026-12-12"  =
       !!@ ili2db.dispName = "Punktgeometrie"
       Geometrie : MANDATORY GeometryCHLV95_V1.Coord2;
       !!@ ili2db.dispName = "Kategorie"
-      Strukturelement_Kategorie : MANDATORY Strukturelement_Punkt_Kategorie;
+      Strukturelement_Kategorie : MANDATORY Strukturelement_Kategorie;
       Bezeichnung : TEXT*255;
     END Strukturelement_Punkt;
 
@@ -2436,6 +2455,10 @@ VERSION "2026-12-12"  =
        */
       !!@ ili2db.dispName = "ist Nutzungsvereinbarung"
       ist_Nutzungsvereinbarung : MANDATORY BOOLEAN;
+      /** Eine Verbundvereinbarung kann mehrere involvierte Personen haben. Defaultmässig ist es keine Verbundvereinbarung.
+       */
+      !!@ ili2db.dispName = "ist Verbundvereinbarung"
+      ist_Verbundvereinbarung : MANDATORY BOOLEAN;
       /** Fläche in ha
        */
       !!@ ili2db.dispName = "Fläche"
@@ -2546,6 +2569,11 @@ VERSION "2026-12-12"  =
       Baum -- {0..*} Baum;
       Vereinbarung -- {0..1} Vereinbarung;
     END Baum_Vereinbarung;
+
+    ASSOCIATION Involvierte_Person_Vereinbarung =
+      Involvierte_Person -- {0..*} Involvierte_Person;
+      Vereinbarung -- {0..1} Vereinbarung;
+    END Involvierte_Person_Vereinbarung;
 
     ASSOCIATION Strukturelement_Flaeche_Vereinbarung =
       Strukturelement_Flaeche -- {0..*} Strukturelement_Flaeche;
