@@ -216,10 +216,34 @@ MODEL SO_AFU_Grundwassereinbauten_20260831 (de)
       Status_Bewilligung : MANDATORY SO_AFU_Grundwassereinbauten_20260831.Grundwassereinbauten.Status_Einbau_Enum;
       /** Ist für die Einleitung ins Oberflächengewässer eine Schadstoffanalyse gefordert?
        */
-      Schadstoffanalyse : MANDATORY BOOLEAN;
+      Schadstoffanalyse : BOOLEAN;
       /** Ist eine Pegelüberwachung in umliegenden Piezometern gefordert?
        */
-      Pegelueberwachung : MANDATORY BOOLEAN;
+      Pegelueberwachung : BOOLEAN;
+      !!@ ilivalid.msg="Wenn Rückgabe Versickerung gewählt wurde, muss eine Parzellen-Nummer angegeben werden."
+      !!@ name=Rueckgabe_Grundstueck
+      MANDATORY CONSTRAINT Rueckgabe_Versickerung == #false OR DEFINED(Rueckgabe_Versickerung_Grundstueck);
+      !!@ ilivalid.msg="Wenn Rückgabe Gewässer gewählt wurde, muss ein Gewässername angegeben werden."
+      !!@ name=Rueckgabe_Gewaesser
+      MANDATORY CONSTRAINT Rueckgabe_Gewaesser == #false OR DEFINED(Rueckgabe_Gewaesser_Gewaessername);
+      !!@ ilivalid.msg="Wenn Rückgabe Kanalisation gewählt wurde, muss ein ARA-Name angegeben werden."
+      !!@ name=Rueckgabe_Kanalisation
+      MANDATORY CONSTRAINT Rueckgabe_Kanalisation == #false OR DEFINED(Rueckgabe_Kanalisation_ARA_Name);
+      !!@ ilivalid.msg="Wenn Einbau Art Vertiefungen ausgewählt ist, ist unter Koten Bauprojekt die Kote Vertiefungen Pflicht."
+      !!@ name=Vertiefung_und_Kote_Bauprojektn
+      MANDATORY CONSTRAINT Grundwassereinbau_Art_Vertiefungen == #false OR DEFINED(Kote_Vertiefungen);
+      !!@ ilivalid.msg="Wenn Einbau Art Pfähle ausgewählt ist, ist unter Koten Bauprojekt die Kote Pfählung Pflicht."
+      !!@ name=Pfaehle_und_Kote_Pfaehlung
+      MANDATORY CONSTRAINT Grundwassereinbau_Art_Pfaehle == #false OR DEFINED(Kote_Pfahlfundation);
+      !!@ ilivalid.msg="Wenn unter Einbau Art entweder Fundament, Vertiefungen, Pfähle oder Andere ausgewählt ist, muss Beanspruchtes Volumen unter MGW und Querschnittsverringerung unter MGW ausgefüllt sein."
+      !!@ name=Fundament_Vertiefung_Pfaehle_Andere
+      MANDATORY CONSTRAINT (Grundwassereinbau_Art_Bodenplatte <> #false OR Grundwassereinbau_Art_Vertiefungen <> #false OR Grundwassereinbau_Art_Pfaehle <> #false OR Grundwassereinbau_Art_Andere <> #false) => (DEFINED(Beanspruchtes_Volumen_unter_MGW) OR DEFINED(Querschnittsverringerung_unter_MGW));
+      !!@ ilivalid.msg="Wenn die Bewilligung durch Baubehörden eröffnet wurde, muss das Datum der eröffnung angegeben werden."
+      !!@ name=Obligatorische_Attribute_wenn_Bewilligung_durch_Baubehoerden_eroeffnet
+      MANDATORY CONSTRAINT Status_Bewilligung <> #Bewilligung_durch_Baubehoerde_eroeffnet OR DEFINED(Eroeffnung_Baubehoerde);
+      !!@ ilivalid.msg="Wenn temporäre Wasserhaltung, müssen Pumpmengen, Dauer, Art der Wasserhaltung und Rückgabe ausgefüllt bzw. gewählt werden."
+      !!@ name=Obligatorische_Attribute_bei_Temporaerer_Wasserhaltung.
+      MANDATORY CONSTRAINT (Grundwassereinbau_Art_Temporaere_Wasserhaltung <> #false) => (DEFINED(Hoechste_Pumpmenge) AND DEFINED(Mittlere_Pumpmenge) AND DEFINED(Voraussichtliche_Pumpdauer) AND DEFINED(Gesamte_Pumpmenge) AND ((Wasserhaltung_Wellpoint == #true) OR (Wasserhaltung_Pumpensumpf == #true) OR (Wasserhaltung_Filterbrunnen == #true) OR (Wasserhaltung_Andere == #true)) AND ((Rueckgabe_Versickerung == #true) OR (Rueckgabe_Gewaesser == #true) OR (Rueckgabe_Kanalisation == #true)));
     END Bewilligung;
 
     /** Grundwassereinbauten können 0 bis n Bewilligung haben. Wenn eine Bewilligung erstellt werden, müssen diverse Bedingungen erfüllt sein.
@@ -227,6 +251,9 @@ MODEL SO_AFU_Grundwassereinbauten_20260831 (de)
     ASSOCIATION Grundwassereinbau_Bewilligung =
       Bewilligung_r -- {0..*} SO_AFU_Grundwassereinbauten_20260831.Grundwassereinbauten.Bewilligung;
       Grundwassereinbau_r -- {1} SO_AFU_Grundwassereinbauten_20260831.Grundwassereinbauten.Grundwassereinbau;
+      !!@ ilivalid.msg="Wenn die Bewilligung erstellt wurde, müssen die obligatorischen Angaben ausgefüllt sein."
+      !!@ name=Obligatorische_Attribute_wenn_Bewilligung_erstellt
+      MANDATORY CONSTRAINT Bewilligung_r->Status_Bewilligung == #Bewilligung_erstellt => (DEFINED(Grundwassereinbau_r->Aktennummer) AND DEFINED(Bewilligung_r->Bewilligungsdatum) AND (Bewilligung_r->Grundwassereinbau_Art_Bodenplatte == #true OR Bewilligung_r->Grundwassereinbau_Art_Vertiefungen == #true OR Bewilligung_r->Grundwassereinbau_Art_Andere == #true OR Bewilligung_r->Grundwassereinbau_Art_Pfaehle == #true OR Bewilligung_r->Grundwassereinbau_Art_Temporaere_Wasserhaltung == #true) AND DEFINED(Bewilligung_r->Kote_generelle_Fundation) AND DEFINED(Bewilligung_r->Kote_HGW) AND DEFINED(Bewilligung_r->Kote_MGW) AND DEFINED(Bewilligung_r->Kote_TGW) AND DEFINED(Bewilligung_r->Kote_Stauer) AND DEFINED(Bewilligung_r->Kommentar_Koten));
     END Grundwassereinbau_Bewilligung;
 
   END Grundwassereinbauten;
