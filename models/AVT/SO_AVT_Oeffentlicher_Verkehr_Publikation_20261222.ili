@@ -1,0 +1,88 @@
+INTERLIS 2.3;
+
+/** !!------------------------------------------------------------------------------
+ * !! Version    | wer | Aenderung
+ * !!------------------------------------------------------------------------------
+ * !! 2021-02-05 | PS  | Erstfassung: ein Modell für Erfassung und Publikation
+ * !! 2026-12-21 | MS  | Erweiterung des Modells mit Enum TagNachtverkehr und Attribut TagNachtverkehr in den Klassen Haltestelle und Netz
+ * !! 2026-12-22 | MS  | Aufteilung in Tag- und Nachtverkehr mittels abstrakter Basisklassen und Vererbung
+ * !!==============================================================================
+ */
+!!@ technicalContact=mailto:agi@so.ch
+MODEL SO_AVT_Oeffentlicher_Verkehr_Publikation_20261222 (de)
+  AT "http://geo.so.ch/models/AVT"
+  VERSION "2026.12.22"
+  =
+  IMPORTS GeometryCHLV95_V1;
+
+  DOMAIN
+    /** Art des Verkehrsmittels
+     */
+    Verkehrsmittel = (
+      Bus,
+      Bahn,
+      Schiff,
+      Seilbahn
+    );
+
+  TOPIC Oeffentlicher_Verkehr =
+    OID AS INTERLIS.UUIDOID;
+
+    /** Haltestellen des öffentlichen Verkehrs im Kanton Solothurn.
+     */
+    CLASS Haltestellen (ABSTRACT) =
+      /** Bezeichnung der Haltestelle
+       */
+      Haltestellenname : MANDATORY TEXT*255;
+      /** Dienststellendokumentation öV-Schweiz (DiDok)
+       */
+      DiDok : 0 .. 100000000;
+      /** Art des Verkehrsmittels
+       */
+      Verkehrsmittel : MANDATORY SO_AVT_Oeffentlicher_Verkehr_Publikation_20261222.Verkehrsmittel;
+      /** Das Attribut wird für die jährliche Aktualisierung der öV-Güteklassen benötigt
+       */
+      Kategorie : MANDATORY (
+        I,
+        II,
+        III,
+        IV,
+        Va,
+        Vb,
+        VI,
+        keine
+      );
+      /** Geometrie der Haltestelle
+       */
+      Geometrie : GeometryCHLV95_V1.Coord2;
+    END Haltestellen;
+
+    CLASS Haltestellen_Tag EXTENDS SO_AVT_Oeffentlicher_Verkehr_Publikation_20261222.Oeffentlicher_Verkehr.Haltestellen =
+    END Haltestellen_Tag;
+
+    CLASS Haltestellen_Nacht EXTENDS SO_AVT_Oeffentlicher_Verkehr_Publikation_20261222.Oeffentlicher_Verkehr.Haltestellen =
+    END Haltestellen_Nacht;
+
+    /** Streckennetz der Transportunternehmungen (Bahn und Bus). Linien welche den Kanton verlassen und wieder betreten, sind auch ausserhalb der Kantonsgrenzen erfasst.
+     */
+    CLASS Netz (ABSTRACT) =
+      /** Typ der Strecke
+       */
+      Verkehrsmittel : MANDATORY SO_AVT_Oeffentlicher_Verkehr_Publikation_20261222.Verkehrsmittel;
+      /** Verläuft der Streckeabschnitt in einem Tunnel? ja/nein
+       */
+      Tunnel : MANDATORY BOOLEAN;
+      /** Geometrie des Streckennetz
+       */
+      Geometrie : MANDATORY GeometryCHLV95_V1.MultiLine;
+    END Netz;
+
+    CLASS Netz_Tag EXTENDS SO_AVT_Oeffentlicher_Verkehr_Publikation_20261222.Oeffentlicher_Verkehr.Netz =
+    END Netz_Tag;
+
+    CLASS Netz_Nacht EXTENDS SO_AVT_Oeffentlicher_Verkehr_Publikation_20261222.Oeffentlicher_Verkehr.Netz =
+    END Netz_Nacht;
+
+  END Oeffentlicher_Verkehr;
+
+END SO_AVT_Oeffentlicher_Verkehr_Publikation_20261222.
